@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La odisea matemática · Laboratorio de matrices</title>
+<style>
+:root{--bg:#faf6ef;--card:#fff;--ink:#2a2118;--mut:#7a6a58;--br:#8a5a2b;--br2:#f3e6d3;--tl:#1f7a8c;--rd:#c0392b;--gr:#2e8b57;--bl:#2f5fb3;--line:#e3d6c2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--br);color:#fff;padding:12px 18px}
+header h1{margin:0;font-size:1.15rem;font-weight:700}
+header small{opacity:.85}
+main{max-width:1250px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.card>h2{margin:0 0 8px;font-size:.95rem;color:var(--br);text-transform:uppercase;letter-spacing:.04em}
+.mats{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.mbox{min-width:200px}
+.mhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.mhead b{font-size:1.25rem;color:var(--br)}
+select,button,input{font:inherit}
+select{padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.grid{display:inline-grid;gap:4px;padding:6px 10px;border-left:3px solid var(--ink);border-right:3px solid var(--ink);border-radius:8px}
+.grid input{width:4.2em;padding:5px 2px;text-align:center;border:1px solid var(--line);border-radius:6px;background:#fffdf9}
+.grid input:focus{outline:2px solid var(--tl);border-color:var(--tl)}
+.grid input.bad{background:#fde3df;border-color:var(--rd)}
+.mini{font-size:.8rem;padding:2px 8px;border:1px solid var(--line);background:var(--br2);border-radius:6px;cursor:pointer}
+.mini:hover{background:#ead7bb}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{padding:6px 12px;border:1px solid var(--br);background:#fff;color:var(--br);border-radius:999px;cursor:pointer;font-weight:600;font-size:.92rem}
+.chip.on{background:var(--br);color:#fff}
+.chip.cr{border-color:var(--tl);color:var(--tl)}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-right:14px}
+.grp>span{font-size:.8rem;color:var(--mut)}
+.seg button{border:1px solid var(--br);background:#fff;padding:3px 10px;cursor:pointer}
+.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}
+.seg button.on{background:var(--br);color:#fff}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.res h3{margin:.2em 0 .3em;font-size:1rem;color:var(--tl)}
+.st{display:inline-block;vertical-align:top;margin:4px 14px 8px 0;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fffdf9}
+.st .d{font-size:.85rem;color:var(--br);font-weight:600}
+.note{background:var(--br2);border-radius:8px;padding:6px 10px;margin:8px 0;font-size:.93rem}
+.ok{background:#e4f4ea}.no{background:#fde3df}
+math{font-size:1.18em}
+mtd{padding:.12em .45em}
+mtd.hl{background:#fff2a8;border-radius:4px}
+mtd.sep{border-left:2px solid var(--ink)}
+mtd[data-i]{cursor:pointer}
+details{margin:8px 0}summary{cursor:pointer;color:var(--br);font-weight:600}
+canvas{width:100%;height:380px;background:#fffdf9;border:1px solid var(--line);border-radius:10px;touch-action:none;display:block}
+.cap{font-size:.85rem;color:var(--mut);margin-top:4px}
+.err{color:var(--rd);font-weight:600}
+#kin,#nin,#min{width:4.5em;padding:3px;border:1px solid var(--line);border-radius:6px;text-align:center}
+</style></head><body>
+<header><h1>La odisea matemática · Laboratorio de matrices</h1><small>Matemáticas II · Unidad 7 · Determinantes, rango, inversa y producto</small></header>
+<main>
+<div class="card"><h2>1 · Matrices</h2>
+ <div class="bar" style="margin-bottom:10px"><div class="grp"><span>Ejemplos:</span><select id="pre"></select></div>
+  <div class="grp"><span>Los elementos admiten enteros, fracciones (1/2), decimales y el parámetro <b>m</b> (p. ej. 2m−1)</span></div></div>
+ <div class="mats" id="mats"></div>
+ <div id="param" style="display:none;margin-top:10px" class="note"></div>
+</div>
+<div class="card"><h2>2 · Operación</h2>
+ <div class="bar">
+  <div class="grp"><span>Una matriz:</span><span class="seg" id="tgt"><button data-t="A" class="on">A</button><button data-t="B">B</button></span>
+   <button class="chip" data-op="det">Determinante</button><button class="chip" data-op="rank">Rango</button><button class="chip" data-op="inv">Inversa</button><button class="chip" data-op="adj">Adjunta</button><button class="chip" data-op="tr">Traspuesta</button><button class="chip" data-op="pow">Potencia</button><button class="chip" data-op="k">k·M</button></div>
+  <div class="grp"><span>Dos matrices:</span><button class="chip" data-op="add">A + B</button><button class="chip" data-op="sub">A − B</button><button class="chip" data-op="AB">A · B</button><button class="chip" data-op="BA">B · A</button></div>
+ </div></div>
+<div class="cols"><div class="card res"><h2>3 · Resultado paso a paso</h2><div id="out"></div></div>
+ <div class="card" id="vcard"><h2>Visualización</h2><canvas id="cv"></canvas><div class="cap" id="cap"></div></div></div>
+</main>
+<script>
+"use strict";
+/* ===== Fracciones exactas ===== */
+const gcd=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b]}return a};
+class F{constructor(n,d=1n){n=BigInt(n);d=BigInt(d);if(d===0n)throw new Error('div0');if(d<0n){n=-n;d=-d}const g=gcd(n,d)||1n;this.n=n/g;this.d=d/g}
+ add(o){return new F(this.n*o.d+o.n*this.d,this.d*o.d)} sub(o){return new F(this.n*o.d-o.n*this.d,this.d*o.d)}
+ mul(o){return new F(this.n*o.n,this.d*o.d)} div(o){return new F(this.n*o.d,this.d*o.n)} neg(){return new F(-this.n,this.d)}
+ get z(){return this.n===0n} get int(){return this.d===1n} get neg_(){return this.n<0n} abs(){return this.n<0n?this.neg():this}
+ num(){return Number(this.n)/Number(this.d)} eq(o){return this.n===o.n&&this.d===o.d}}
+const ZERO=new F(0),ONE=new F(1);
+const fs=f=>f.int?String(f.n):`${f.n}/${f.d}`;
+function parseDec(t){const p=t.split('.');if(p.length>2||t==='.')throw 0;const dg=(p[1]||'');return new F(BigInt((p[0]||'0')+dg),10n**BigInt(dg.length))}
+function evalExpr(s,m){s=s.replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/,/g,'.');if(s==='')return ZERO;let i=0;const pk=()=>s[i];
+ function expr(){let v=term();while(pk()==='+'||pk()==='-'){const o=s[i++];const t=term();v=o==='+'?v.add(t):v.sub(t)}return v}
+ function term(){let v=unary();for(;;){const c=pk();if(c==='*'||c==='/'){i++;const t=unary();v=c==='*'?v.mul(t):v.div(t)}else if(c&&/[0-9.m(]/.test(c)){v=v.mul(unary())}else break}return v}
+ function unary(){if(pk()==='-'){i++;return unary().neg()}if(pk()==='+'){i++;return unary()}return power()}
+ function power(){const b=atom();if(pk()==='^'){i++;let ng=false;if(pk()==='-'){ng=true;i++}const e=atom();if(!e.int||e.n>40n)throw 0;let r=ONE;for(let j=0;j<Number(e.n);j++)r=r.mul(b);return ng?ONE.div(r):r}return b}
+ function atom(){const c=pk();if(c==='('){i++;const v=expr();if(pk()!==')')throw 0;i++;return v}if(c==='m'){i++;return m}
+  let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;if(j===i)throw 0;const t=s.slice(i,j);i=j;return parseDec(t)}
+ const v=expr();if(i<s.length)throw 0;return v}
+/* ===== Álgebra de matrices ===== */
+const clone=M=>M.map(r=>r.slice());
+const ident=n=>Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?ONE:ZERO));
+const mmul=(A,B)=>A.map((r,i)=>B[0].map((_,j)=>r.reduce((s,x,k)=>s.add(x.mul(B[k][j])),ZERO)));
+const trans=A=>A[0].map((_,j)=>A.map(r=>r[j]));
+const minor=(A,i,j)=>A.filter((_,r)=>r!==i).map(r=>r.filter((_,c)=>c!==j));
+function detF(A){const n=A.length;if(n===1)return A[0][0];if(n===2)return A[0][0].mul(A[1][1]).sub(A[0][1].mul(A[1][0]));
+ let s=ZERO;for(let j=0;j<n;j++){if(A[0][j].z)continue;const t=A[0][j].mul(detF(minor(A,0,j)));s=j%2?s.sub(t):s.add(t)}return s}
+const cof=A=>A.map((r,i)=>r.map((_,j)=>{const d=detF(minor(A,i,j));return (i+j)%2?d.neg():d}));
+function gauss(M,jordan,cols){const A=clone(M),R=A.length,steps=[];let r=0;const piv=[];
+ for(let c=0;c<cols&&r<R;c++){let p=-1;for(let i=r;i<R;i++)if(!A[i][c].z){p=i;break}if(p<0)continue;
+  if(p!==r){[A[p],A[r]]=[A[r],A[p]];steps.push({d:`F${r+1} ↔ F${p+1}`,M:clone(A)})}
+  if(jordan){const pv=A[r][c];if(!pv.eq(ONE)){A[r]=A[r].map(x=>x.div(pv));steps.push({d:`F${r+1} → F${r+1} / ${pv.int?(pv.neg_?'('+fs(pv)+')':fs(pv)):'('+fs(pv)+')'}`,M:clone(A)})}}
+  for(let i=jordan?0:r+1;i<R;i++){if(i===r||A[i][c].z)continue;const f=A[i][c],pv=A[r][c];let d;
+   if(!jordan&&f.int&&pv.int){const g=gcd(pv.n,f.n);const a=(pv.abs()).n/g,b=(f.n/g)*(pv.n<0n?-1n:1n);
+    A[i]=A[i].map((x,j)=>x.mul(new F(a)).sub(A[r][j].mul(new F(b))));
+    d=`F${i+1} → ${a===1n?'':a+'·'}F${i+1} ${b<0n?'+':'−'} ${(b<0n?-b:b)===1n?'':(b<0n?-b:b)+'·'}F${r+1}`}
+   else{const q=f.div(pv);A[i]=A[i].map((x,j)=>x.sub(q.mul(A[r][j])));const qa=q.abs();
+    d=`F${i+1} → F${i+1} ${q.neg_?'+':'−'} ${qa.eq(ONE)?'':(qa.int?fs(qa):'('+fs(qa)+')')+'·'}F${r+1}`}
+   steps.push({d,M:clone(A)})}
+  piv.push(c);r++}
+ return{steps,rank:r,piv,M:A}}
+/* ===== Polinomios en m ===== */
+function polyInterp(vals){const n=vals.length;let P=Array(n).fill(ZERO);
+ for(let k=0;k<n;k++){let b=[ONE],den=ONE;for(let j=0;j<n;j++){if(j===k)continue;const nb=Array(b.length+1).fill(ZERO);b.forEach((c,t)=>{nb[t+1]=nb[t+1].add(c);nb[t]=nb[t].sub(c.mul(new F(j)))});b=nb;den=den.mul(new F(k-j))}
+  b.forEach((c,t)=>{P[t]=P[t].add(c.mul(vals[k]).div(den))})}
+ while(P.length>1&&P[P.length-1].z)P.pop();return P}
+const peval=(P,x)=>P.reduceRight((s,c)=>s.mul(x).add(c),ZERO);
+function pdiv(P,r){const n=P.length-1,q=Array(n);let c=ZERO;for(let i=n;i>=1;i--){c=P[i].add(c.mul(r));q[i-1]=c}const rem=P[0].add(c.mul(r));return rem.z?q:null}
+const divisors=n=>{n=Number(n<0n?-n:n);const r=[];for(let d=1;d*d<=n;d++)if(n%d===0){r.push(d);if(d*d!==n)r.push(n/d)}return r};
+function ratRoots(P){let Q=P.slice();const out=[];if(Q.length<2)return{roots:out,rest:Q};
+ for(;;){if(Q.length<2)break;let found=null;
+  if(Q[0].z){found=ZERO}else{let L=1n;Q.forEach(c=>{L=L/gcd(L,c.d)*c.d});const ints=Q.map(c=>c.mul(new F(L)).n);
+   const a0=ints[0],an=ints[ints.length-1];if((a0<0n?-a0:a0)>1000000000n||(an<0n?-an:an)>1000000000n)break;
+   outer:for(const p of divisors(a0))for(const q of divisors(an))for(const sg of [1,-1]){const r=new F(sg*p,q);if(peval(Q,r).z){found=r;break outer}}}
+  if(found===null)break;const q=pdiv(Q,found);if(!q)break;out.push(found);Q=q}
+ return{roots:out,rest:Q}}
+/* ===== MathML ===== */
+const I=s=>`<mi>${s}</mi>`,O=s=>`<mo>${s}</mo>`;
+const mn=f=>{const a=f.abs();const b=f.int?`<mn>${a.n}</mn>`:`<mfrac><mn>${a.n}</mn><mn>${a.d}</mn></mfrac>`;return f.neg_?`<mrow><mo>−</mo>${b}</mrow>`:b};
+const par=f=>f.neg_?`<mrow><mo>(</mo>${mn(f)}<mo>)</mo></mrow>`:mn(f);
+const MM=(h,d=true)=>`<math display="${d?'block':'inline'}"><mrow>${h}</mrow></math>`;
+const sumH=items=>items.map((t,k)=>(k===0?(t.s<0?O('−'):''):O(t.s<0?'−':'+'))+t.h).join('')||mn(ZERO);
+function mat(M,o={}){const rows=M.map((r,i)=>`<mtr>${r.map((x,j)=>`<mtd class="${(o.hl&&o.hl(i,j))?'hl':''}${o.sep!=null&&j===o.sep?' sep':''}"${o.data?` data-i="${i}" data-j="${j}"`:''}>${typeof x==='string'?x:mn(x)}</mtd>`).join('')}</mtr>`).join('');
+ return `<mrow>${O(o.bars?'|':'(')}<mtable>${rows}</mtable>${O(o.bars?'|':')')}</mrow>`}
+const sy=(b,i,j)=>`<msub>${I(b)}<mrow><mn>${i}</mn><mn>${j}</mn></mrow></msub>`;
+const pstr=(P,v='m')=>{let h='';for(let k=P.length-1;k>=0;k--){const c=P[k];if(c.z&&P.length>1)continue;const a=c.abs();let t='';
+ const pw=k===0?'':(k===1?I(v):`<msup>${I(v)}<mn>${k}</mn></msup>`);
+ if(k===0)t=mn(a);else t=(a.eq(ONE)?'':(a.int?mn(a):`<mrow><mo>(</mo>${mn(a)}<mo>)</mo></mrow>`))+pw;
+ h+=(h===''?(c.neg_?O('−'):''):O(c.neg_?'−':'+'))+t}return h||mn(ZERO)};
+const facStr=(roots,rest,lead)=>{const g={};roots.forEach(r=>{const k=fs(r);g[k]=g[k]||{r,n:0};g[k].n++});
+ let h='';if(!lead.eq(ONE))h+=(lead.eq(ONE.neg())?O('−'):mn(lead));
+ Object.values(g).forEach(({r,n})=>{const f=`<mrow><mo>(</mo>${I('m')}${O(r.neg_?'+':'−')}${mn(r.abs())}<mo>)</mo></mrow>`;h+=n>1?`<msup>${f}<mn>${n}</mn></msup>`:f});
+ if(rest.length>1)h+=`<mrow><mo>(</mo>${pstr(rest)}<mo>)</mo></mrow>`;return h||mn(ONE)};
+/* ===== Estado ===== */
+const PRE=[
+ {t:'Inversa 3×3 (|A| = 1)',A:[[1,2,3],[0,1,4],[5,6,0]],op:'inv'},
+ {t:'Matriz singular (rango 2)',A:[[1,2,3],[4,5,6],[7,8,9]],op:'rank'},
+ {t:'Rango de una 3×4',A:[[1,2,-1,3],[2,4,1,0],[3,6,0,3]],op:'rank'},
+ {t:'Determinante 4×4',A:[[1,2,0,3],[0,1,4,1],[2,0,1,0],[1,1,1,2]],op:'det'},
+ {t:'Producto 2×3 · 3×2',A:[[1,2,3],[4,5,6]],B:[[1,0],[0,1],[2,-1]],op:'AB'},
+ {t:'El producto no es conmutativo',A:[[1,2],[3,4]],B:[[0,1],[1,0]],op:'AB'},
+ {t:'Parámetro m: rango y determinante',A:[['m',1,1],[1,'m',1],[1,1,'m']],op:'det'},
+ {t:'Potencias de una matriz',A:[[1,1],[0,1]],op:'pow'},
+];
+const S={A:{r:3,c:3,v:[[1,2,3],[0,1,4],[5,6,0]].map(r=>r.map(String))},B:{r:3,c:3,v:[[1,0,0],[0,1,0],[0,0,1]].map(r=>r.map(String))},
+ op:'inv',tgt:'A',k:'2',n:'3',mtext:'1',lap:{},sel:[0,0],yaw:-0.7,pitch:0.45,zoom:1};
+const $=id=>document.getElementById(id);
+function buildMats(){const box=$('mats');box.innerHTML='';
+ ['A','B'].forEach(nm=>{const m=S[nm],d=document.createElement('div');d.className='mbox';
+  const opts=k=>[1,2,3,4].map(x=>`<option${x===k?' selected':''}>${x}</option>`).join('');
+  d.innerHTML=`<div class="mhead"><b>${nm}</b><select data-d="${nm}r">${opts(m.r)}</select>×<select data-d="${nm}c">${opts(m.c)}</select>
+   <button class="mini" data-a="id" data-n="${nm}">I</button><button class="mini" data-a="rnd" data-n="${nm}">Aleatoria</button><button class="mini" data-a="zero" data-n="${nm}">0</button></div>
+   <div class="grid" style="grid-template-columns:repeat(${m.c},auto)">${m.v.slice(0,m.r).map((r,i)=>r.slice(0,m.c).map((x,j)=>`<input data-n="${nm}" data-i="${i}" data-j="${j}" value="${x}" autocomplete="off" spellcheck="false">`).join('')).join('')}</div>`;box.appendChild(d)})}
+function resize(nm,r,c){const m=S[nm];m.r=r;m.c=c;for(let i=0;i<4;i++){m.v[i]=m.v[i]||[];for(let j=0;j<4;j++)if(m.v[i][j]===undefined)m.v[i][j]='0'}}
+function setM(nm,rows){const m=S[nm];m.r=rows.length;m.c=rows[0].length;m.v=Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>rows[i]&&rows[i][j]!==undefined?String(rows[i][j]):'0'))}
+function getM(nm){const m=S[nm],M=[],bad=[];for(let i=0;i<m.r;i++){M.push([]);for(let j=0;j<m.c;j++){try{M[i].push(evalExpr(m.v[i][j],S.m))}catch(e){bad.push([i,j]);M[i].push(ZERO)}}}return{M,bad}}
+const usesM=()=>['A','B'].some(nm=>{const m=S[nm];for(let i=0;i<m.r;i++)for(let j=0;j<m.c;j++)if(/m/.test(m.v[i][j]))return true;return false});
+/* ===== Paneles de resultado ===== */
+const ADJ=nm=>`<mrow><mi mathvariant="normal">Adj</mi><mspace width="0.2em"></mspace>${I(nm)}</mrow>`;
+const ADJT=nm=>`<msup><mrow><mo>(</mo>${ADJ(nm)}<mo>)</mo></mrow>${I('t')}</msup>`;
+function detPanel(M,nm){const n=M.length;let h=`<h3>Determinante de ${nm}</h3>`;const D=detF(M);
+ if(n===1)h+=MM(`${mat(M,{bars:true})}${O('=')}${mn(D)}`);
+ else if(n===2){const a=M[0][0],b=M[0][1],c=M[1][0],d=M[1][1];
+  h+=MM(`${mat(M,{bars:true})}${O('=')}${par(a)}${O('·')}${par(d)}${O('−')}${par(b)}${O('·')}${par(c)}${O('=')}${mn(a.mul(d))}${O('−')}${par(b.mul(c))}${O('=')}${mn(D)}`)}
+ else{
+  if(n===3){const P=[[0,0,1,1,2,2],[0,1,1,2,2,0],[0,2,1,0,2,1]],Q=[[0,2,1,1,2,0],[0,0,1,2,2,1],[0,1,1,0,2,2]];
+   const pr=t=>M[t[0]][t[1]].mul(M[t[2]][t[3]]).mul(M[t[4]][t[5]]);
+   const items=[...P.map(t=>({s:1,t})),...Q.map(t=>({s:-1,t}))];
+   const l1=items.map(it=>({s:it.s,h:it.t.reduce((a,_,k)=>k%2?a:a+(k?O('·'):'')+par(M[it.t[k]][it.t[k+1]]),'')}));
+   const l2=items.map(it=>({s:it.s,h:par(pr(it.t))}));
+   h+=`<div class="note"><b>Regla de Sarrus</b>: tres productos de la diagonal principal y sus paralelas con signo +, y tres de la diagonal secundaria y sus paralelas con signo −.</div>`;
+   h+=MM(`${mat(M,{bars:true})}${O('=')}${sumH(l1)}`)+MM(`${O('=')}${sumH(l2)}${O('=')}${mn(D)}`)}
+  const key=nm+n;if(!S.lap[key]){let best=['f',0],bz=-1;for(let i=0;i<n;i++){const zf=M[i].filter(x=>x.z).length,zc=M.filter(r=>r[i].z).length;if(zf>bz){bz=zf;best=['f',i]}if(zc>bz){bz=zc;best=['c',i]}}S.lap[key]=best}
+  const [ty,ix]=S.lap[key];
+  const sel=`<select id="lapsel">${[...Array(n).keys()].map(i=>`<option value="f${i}"${ty==='f'&&ix===i?' selected':''}>fila ${i+1}</option>`).join('')}${[...Array(n).keys()].map(i=>`<option value="c${i}"${ty==='c'&&ix===i?' selected':''}>columna ${i+1}</option>`).join('')}</select>`;
+  const items1=[],items2=[];const idx=[...Array(n).keys()];
+  idx.forEach(k=>{const i=ty==='f'?ix:k,j=ty==='f'?k:ix,a=M[i][j];if(a.z)return;const sg=(i+j)%2?-1:1;const mi=minor(M,i,j),dm=detF(mi);
+   items1.push({s:sg,h:`${par(a)}${O('·')}${mat(mi,{bars:true})}`});items2.push({s:sg,h:`${par(a)}${O('·')}${par(dm)}`})});
+  const body=`<p>Desarrollo por ${sel} (se omiten los elementos nulos y se usa el signo <b>(−1)<sup>i+j</sup></b>):</p>`+
+   MM(`${mat(M,{bars:true,hl:(i,j)=>ty==='f'?i===ix:j===ix})}${O('=')}${sumH(items1)}`)+MM(`${O('=')}${sumH(items2)}${O('=')}${mn(D)}`);
+  h+=n===3?`<details><summary>Desarrollo por adjuntos</summary>${body}</details>`:`<div class="note"><b>Desarrollo por adjuntos</b> (Laplace): se baja el orden hasta llegar a determinantes 2×2.</div>`+body}
+ h+=`<div class="note ${D.z?'no':'ok'}">${D.z?`|${nm}| = 0 ⇒ ${nm} <b>no es invertible</b> y su rango es <b>menor que ${n}</b>.`:`|${nm}| ≠ 0 ⇒ ${nm} <b>es invertible</b> y su rango es <b>${n}</b>.`}</div>`;
+ return h+polyPanel(M,nm)}
+function polyPanel(M,nm){if(!usesM()||M.length!==M[0].length||!S.cur||!S.cur[nm])return'';
+ const src=S[nm],n=src.r;const vals=[];for(let t=0;t<13;t++){const X=[];for(let i=0;i<n;i++){X.push([]);for(let j=0;j<n;j++)X[i].push(evalExpr(src.v[i][j],new F(t)))}vals.push(detF(X))}
+ const P=polyInterp(vals);const chk=(()=>{const X=[];for(let i=0;i<n;i++){X.push([]);for(let j=0;j<n;j++)X[i].push(evalExpr(src.v[i][j],new F(13)))}return peval(P,new F(13)).eq(detF(X))})();if(!chk)return'';
+ if(P.length===1)return `<h3>En función de m</h3>`+MM(`${O('|')}${I(nm)}${O('|')}${O('=')}${mn(P[0])}`)+`<div class="note">No depende de m.</div>`;
+ const {roots,rest}=ratRoots(P);const lead=P[P.length-1];
+ let h=`<h3>En función del parámetro m</h3>`+MM(`${O('|')}${I(nm)}${O('|')}${O('=')}${pstr(P)}${roots.length?O('=')+facStr(roots,rest,rest.length>1?lead:lead).replace(/^/,'')+'':''}`);
+ if(roots.length&&rest.length>1){}
+ const uniq=[];roots.forEach(r=>{if(!uniq.some(u=>u.eq(r)))uniq.push(r)});S.crit=uniq;
+ const rk=v=>{const X=[];for(let i=0;i<n;i++){X.push([]);for(let j=0;j<n;j++)X[i].push(evalExpr(src.v[i][j],v))}return gauss(X,false,n).rank};
+ if(uniq.length||true){let rows='';const sorted=uniq.slice().sort((a,b)=>a.num()-b.num());
+  sorted.forEach(r=>{rows+=`<tr><td><button class="chip cr" data-m="${fs(r)}">m = ${fs(r)}</button></td><td>|${nm}| = 0</td><td>rango = <b>${rk(r)}</b></td></tr>`});
+  let g=new F(7);while(peval(P,g).z)g=g.add(ONE);
+  rows+=`<tr><td>cualquier otro m</td><td>|${nm}| ≠ 0</td><td>rango = <b>${rk(g)}</b></td></tr>`;
+  h+=`<table style="border-collapse:collapse;margin:6px 0">${rows.replace(/<td>/g,'<td style="padding:3px 14px 3px 0">')}</table>`;
+  if(rest.length>1)h+=`<div class="cap">El factor restante no tiene raíces racionales (puede tener raíces reales o ninguna): comprueba con la fórmula general.</div>`}
+ return h}
+function rankPanel(M,nm){const r0=M.length,c0=M[0].length;const g=gauss(M,false,c0);let h=`<h3>Rango de ${nm} (método de Gauss)</h3><div class="st"><div class="d">Matriz inicial</div>${MM(mat(M),false)}</div>`;
+ g.steps.forEach(s=>{h+=`<div class="st"><div class="d">${s.d}</div>${MM(mat(s.M),false)}</div>`});
+ if(!g.steps.length)h+=`<div class="cap">La matriz ya es escalonada.</div>`;
+ h+=`<div class="note ${g.rank===Math.min(r0,c0)?'ok':''}">Filas no nulas de la matriz escalonada: <b>${g.rank}</b> ⇒ <b>rg(${nm}) = ${g.rank}</b>.</div>`;
+ /* menores */
+ const R=g.rank,k=Math.min(r0,c0);const comb=(n,t)=>{const o=[];(function f(s,a){if(a.length===t){o.push(a.slice());return}for(let i=s;i<n;i++){a.push(i);f(i+1,a);a.pop()}})(0,[]);return o};
+ const sub=(rs,cs)=>rs.map(i=>cs.map(j=>M[i][j]));
+ if(R>0){let ex=null;outer:for(const rs of comb(r0,R))for(const cs of comb(c0,R)){const d=detF(sub(rs,cs));if(!d.z){ex={rs,cs,d};break outer}}
+  let t=`<details><summary>Comprobación con menores</summary><p>Menor de orden ${R} no nulo (filas ${ex.rs.map(x=>x+1).join(', ')}; columnas ${ex.cs.map(x=>x+1).join(', ')}):</p>${MM(mat(sub(ex.rs,ex.cs),{bars:true})+O('=')+mn(ex.d))}`;
+  if(R<k){let cnt=0,all=true;for(const rs of comb(r0,R+1))for(const cs of comb(c0,R+1)){cnt++;if(!detF(sub(rs,cs)).z)all=false}t+=`<p>Los ${cnt} menores de orden ${R+1} ${all?'son <b>todos nulos</b>':'no son todos nulos'} ⇒ el rango es ${R}.</p>`}
+  else t+=`<p>No existen menores de orden mayor, así que el rango es máximo.</p>`;h+=t+`</details>`}
+ return h+polyPanel(M,nm)}
+function invPanel(M,nm){const n=M.length;if(n!==M[0].length)return `<div class="note no">Solo las matrices cuadradas pueden tener inversa. ${nm} es ${M.length}×${M[0].length}.</div>`;
+ const D=detF(M);let h=`<h3>Inversa de ${nm}</h3>`+MM(`${O('|')}${I(nm)}${O('|')}${O('=')}${mn(D)}`);
+ const aug=M.map((r,i)=>r.concat(ident(n)[i]));const g=gauss(aug,true,n);
+ const sh=(X)=>mat(X,{sep:n});
+ if(D.z){h+=`<div class="note no">|${nm}| = 0 ⇒ <b>no existe ${nm}⁻¹</b>. Con Gauss–Jordan no se llega a la identidad en la izquierda:</div>`}
+ h+=`<div class="st"><div class="d">( ${nm} | I )</div>${MM(sh(aug),false)}</div>`;
+ g.steps.forEach(s=>{h+=`<div class="st"><div class="d">${s.d}</div>${MM(sh(s.M),false)}</div>`});
+ if(!D.z){const Inv=g.M.map(r=>r.slice(n));h+=`<div class="note ok">Resultado: ( I | ${nm}⁻¹ )</div>`+MM(`${I(nm)}<msup><mrow></mrow><mn>−1</mn></msup>${O('=')}${mat(Inv)}`)+
+  `<p>Comprobación:</p>`+MM(`${I(nm)}${O('·')}${I(nm)}<msup><mrow></mrow><mn>−1</mn></msup>${O('=')}${mat(M)}${mat(Inv)}${O('=')}${mat(mmul(M,Inv))}`);
+  const C=cof(M);h+=`<details><summary>Por adjuntos: A⁻¹ = (1/|A|)·(Adj A)ᵗ</summary>`+MM(`${ADJ(nm)}${O('=')}${mat(C)}${O(',')}${O('&#8195;')}${ADJT(nm)}${O('=')}${mat(trans(C))}`)+
+   MM(`${I(nm)}<msup><mrow></mrow><mn>−1</mn></msup>${O('=')}<mfrac><mn>1</mn>${mn(D).replace(/^/,'')}</mfrac>${mat(trans(C))}${O('=')}${mat(Inv)}`)+`</details>`}
+ else h+=`<div class="note no">Rango de ${nm} = ${gauss(M,false,n).rank} &lt; ${n}.</div>`;
+ return h+polyPanel(M,nm)}
+function adjPanel(M,nm){const n=M.length;if(n!==M[0].length||n<2)return `<div class="note no">La adjunta se define para matrices cuadradas de orden ≥ 2.</div>`;
+ const C=cof(M);const D=detF(M);const strs=C.map((r,i)=>r.map((_,j)=>`<mrow>${O('(−1)')}<msup>${O('')}<mn>${i+j+2}</mn></msup>${mat(minor(M,i,j),{bars:true})}</mrow>`.replace(/<msup><mo><\/mo><mn>(\d+)<\/mn><\/msup>/,'')));
+ let h=`<h3>Adjunta de ${nm}</h3><p>Cada elemento es su adjunto: α<sub>ij</sub> = (−1)<sup>i+j</sup>·|M<sub>ij</sub>|</p>`;
+ h+=MM(`${ADJ(nm)}${O('=')}${mat(C)}`)+MM(`${ADJT(nm)}${O('=')}${mat(trans(C))}`)+
+  `<p>Comprobación: A·(Adj A)ᵗ = |A|·I</p>`+MM(`${mat(M)}${mat(trans(C))}${O('=')}${mat(mmul(M,trans(C)))}${O('=')}${mn(D)}${O('·')}${I('I')}`);return h}
+function trPanel(M,nm){return `<h3>Traspuesta de ${nm}</h3>`+MM(`${I(nm)}${O('=')}${mat(M)}${O('&#8195;')}${I(nm)}<msup><mrow></mrow>${I('t')}</msup>${O('=')}${mat(trans(M))}`)+`<div class="cap">Las filas pasan a ser columnas: (${nm}ᵗ)<sub>ij</sub> = ${nm}<sub>ji</sub>. Dimensiones: ${M.length}×${M[0].length} → ${M[0].length}×${M.length}.</div>`}
+function sumPanel(A,B,sg){if(A.length!==B.length||A[0].length!==B[0].length)return `<div class="note no">Para ${sg>0?'sumar':'restar'} hace falta que ambas matrices tengan la misma dimensión: A es ${A.length}×${A[0].length} y B es ${B.length}×${B[0].length}.</div>`;
+ const R=A.map((r,i)=>r.map((x,j)=>sg>0?x.add(B[i][j]):x.sub(B[i][j])));
+ return `<h3>A ${sg>0?'+':'−'} B</h3>`+MM(`${mat(A)}${O(sg>0?'+':'−')}${mat(B)}${O('=')}${mat(A.map((r,i)=>r.map((x,j)=>`${par(x)}${O(sg>0?'+':'−')}${par(B[i][j])}`)))}${O('=')}${mat(R)}`)+`<div class="cap">Se opera elemento a elemento.</div>`}
+function prodPanel(X,Y,a,b){const m=X.length,n=X[0].length,p=Y[0].length;
+ if(n!==Y.length)return `<div class="note no">${a}·${b} no se puede hacer: ${a} tiene ${n} columnas y ${b} tiene ${Y.length} filas (deben coincidir). ${a} es ${m}×${n} y ${b} es ${Y.length}×${p}.</div>`;
+ const R=mmul(X,Y);let [si,sj]=S.sel;if(si>=m||sj>=p){si=0;sj=0;S.sel=[0,0]}
+ let h=`<h3>${a} · ${b}</h3><div class="note">(${m}×${n})·(${n}×${p}) = (${m}×${p}). Cada elemento c<sub>ij</sub> = (fila i de ${a})·(columna j de ${b}). <b>Pulsa un elemento del resultado.</b></div>`+
+  MM(`${mat(X,{hl:(i)=>i===si})}${mat(Y,{hl:(i,j)=>j===sj})}${O('=')}${mat(R,{hl:(i,j)=>i===si&&j===sj,data:true})}`);
+ const items=X[si].map((x,k)=>({s:1,h:`${par(x)}${O('·')}${par(Y[k][sj])}`}));
+ h+=MM(`${sy('c',si+1,sj+1)}${O('=')}${sumH(items)}${O('=')}${mn(R[si][sj])}`);
+ if(X.length===X[0].length&&Y.length===Y[0].length&&X.length===Y.length){const Q=mmul(Y,X);const same=R.every((r,i)=>r.every((x,j)=>x.eq(Q[i][j])));
+  h+=`<div class="note ${same?'ok':'no'}">${a}·${b} ${same?'=':'≠'} ${b}·${a} ${same?'(en este caso sí conmutan).':'(el producto de matrices <b>no es conmutativo</b>).'}</div>`}
+ else if(m===Y.length&&p===n){h+=`<div class="note">También existe ${b}·${a}, pero tiene dimensión ${p}×${m}, distinta de ${m}×${p}: no pueden ser iguales.</div>`}
+ else h+=`<div class="note">${b}·${a} no está definido.</div>`;return h}
+function powPanel(M,nm){if(M.length!==M[0].length)return `<div class="note no">Solo se pueden elevar matrices cuadradas.</div>`;
+ const n=Math.max(1,Math.min(8,parseInt(S.n)||1));let h=`<h3>Potencias de ${nm}</h3><p>Exponente n = <input id="nin" value="${S.n}"> (máx. 8)</p>`;let P=M;
+ for(let e=2;e<=n;e++){const Q=mmul(P,M);h+=`<div class="st"><div class="d">${nm}<sup>${e}</sup> = ${nm}<sup>${e-1}</sup>·${nm}</div>${MM(mat(P)+mat(M)+O('=')+mat(Q),false)}</div>`;P=Q}
+ if(n===1)h+=MM(`${I(nm)}${O('=')}${mat(M)}`);return h+`<div class="note">${nm}<sup>${n}</sup> = ${MM(mat(P),false)}</div>`}
+function kPanel(M,nm){const k=(()=>{try{return evalExpr(S.k,S.m)}catch(e){return ONE}})();
+ return `<h3>Producto por un número</h3><p>k = <input id="kin" value="${S.k}"></p>`+MM(`${mn(k)}${O('·')}${mat(M)}${O('=')}${mat(M.map(r=>r.map(x=>`${par(k)}${O('·')}${par(x)}`)))}${O('=')}${mat(M.map(r=>r.map(x=>k.mul(x))))}`)+`<div class="cap">Se multiplican todos los elementos por k. Además |k·${nm}| = k<sup>n</sup>·|${nm}| para una matriz de orden n.</div>`}
+/* ===== Render ===== */
+function render(){
+ const pm=$('param');const um=usesM();pm.style.display=um?'block':'none';
+ try{S.m=evalExpr(S.mtext,ZERO)}catch(e){S.m=ONE}
+ if(um){const mv=S.m.num();pm.innerHTML=`Parámetro <b>m</b> = <input id="min" value="${S.mtext}"> <input type="range" id="msl" min="-6" max="6" step="1" value="${Math.max(-6,Math.min(6,Math.round(mv)))}" style="vertical-align:middle;width:200px"> <span class="cap">Mueve el deslizador y observa cómo cambian el determinante, el rango y la inversa.</span>`}
+ document.querySelectorAll('[data-op]').forEach(b=>b.classList.toggle('on',b.dataset.op===S.op));
+ document.querySelectorAll('#tgt button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tgt));
+ const a=getM('A'),b=getM('B');
+ document.querySelectorAll('.grid input').forEach(i=>{const bad=(i.dataset.n==='A'?a:b).bad.some(([r,c])=>r==i.dataset.i&&c==i.dataset.j);i.classList.toggle('bad',bad)});
+ const out=$('out');const op=S.op;const two=['add','sub','AB','BA'].includes(op);
+ const need=two?[a,b]:[S.tgt==='A'?a:b];
+ if(need.some(x=>x.bad.length)){out.innerHTML=`<div class="note no">Hay celdas con contenido no válido (en rojo). Usa números, fracciones o expresiones con m.</div>`;draw(null);return}
+ S.cur={A:true,B:true};const nm=S.tgt,M=nm==='A'?a.M:b.M;let h='';
+ if(op==='det'){if(M.length!==M[0].length)h=`<div class="note no">El determinante solo existe para matrices cuadradas. ${nm} es ${M.length}×${M[0].length}.</div>`;else h=detPanel(M,nm)}
+ else if(op==='rank')h=rankPanel(M,nm);else if(op==='inv')h=invPanel(M,nm);else if(op==='adj')h=adjPanel(M,nm);else if(op==='tr')h=trPanel(M,nm);
+ else if(op==='pow')h=powPanel(M,nm);else if(op==='k')h=kPanel(M,nm);
+ else if(op==='add')h=sumPanel(a.M,b.M,1);else if(op==='sub')h=sumPanel(a.M,b.M,-1);
+ else if(op==='AB')h=prodPanel(a.M,b.M,'A','B');else if(op==='BA')h=prodPanel(b.M,a.M,'B','A');
+ out.innerHTML=h;
+ const vis=['det','rank','inv','adj'].includes(op)&&M.length===M[0].length&&(M.length===2||M.length===3);
+ $('vcard').style.display=vis?'block':'none';if(vis)draw(M,nm)}
+/* ===== Visualización ===== */
+const cv=$('cv'),ctx=cv.getContext('2d');let curM=null,curN='A';
+function fit(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);return[r.width,r.height]}
+function arrow(x0,y0,x1,y1,col,w=2.5){ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();const a=Math.atan2(y1-y0,x1-x0),h=9;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-h*Math.cos(a-.4),y1-h*Math.sin(a-.4));ctx.lineTo(x1-h*Math.cos(a+.4),y1-h*Math.sin(a+.4));ctx.closePath();ctx.fill()}
+function draw(M,nm){if(M){curM=M;curN=nm||curN}if(!curM||$('vcard').style.display==='none')return;const[W,H]=fit();ctx.clearRect(0,0,W,H);const n=curM.length;const f=curM.map(r=>r.map(x=>x.num()));const D=detF(curM);const dn=D.num();
+ const txt=(t,x,y,c='#2a2118',sz=14)=>{ctx.fillStyle=c;ctx.font=`600 ${sz}px system-ui`;ctx.fillText(t,x,y)};
+ const dtxt=fs(D);
+ if(n===2){const u=[f[0][0],f[1][0]],v=[f[0][1],f[1][1]];const pts=[[0,0],[1,0],[0,1],[1,1],u,v,[u[0]+v[0],u[1]+v[1]]];const ext=Math.max(1.5,...pts.flat().map(Math.abs));
+  const s=Math.min(W,H)/2/(ext*1.2)*S.zoom,cx=W/2,cy=H/2;const X=p=>cx+p[0]*s,Y=p=>cy-p[1]*s;
+  ctx.strokeStyle='#eadfcb';ctx.lineWidth=1;for(let k=-Math.ceil(ext*1.3);k<=Math.ceil(ext*1.3);k++){ctx.beginPath();ctx.moveTo(cx+k*s,0);ctx.lineTo(cx+k*s,H);ctx.moveTo(0,cy-k*s);ctx.lineTo(W,cy-k*s);ctx.stroke()}
+  ctx.strokeStyle='#8a7a68';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(W,cy);ctx.moveTo(cx,0);ctx.lineTo(cx,H);ctx.stroke();
+  ctx.setLineDash([5,4]);ctx.strokeStyle='#8a7a68';ctx.strokeRect(cx,cy-s,s,s);ctx.setLineDash([]);
+  ctx.fillStyle=dn>0?'rgba(31,122,140,.28)':dn<0?'rgba(230,126,34,.30)':'rgba(120,120,120,.2)';ctx.strokeStyle=dn>0?'#1f7a8c':dn<0?'#d35400':'#777';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(X([0,0]),Y([0,0]));ctx.lineTo(X(u),Y(u));ctx.lineTo(X(pts[6]),Y(pts[6]));ctx.lineTo(X(v),Y(v));ctx.closePath();ctx.fill();ctx.stroke();
+  arrow(cx,cy,X(u),Y(u),'#c0392b');arrow(cx,cy,X(v),Y(v),'#2e8b57');
+  txt('columna 1',X(u)+6,Y(u)-6,'#c0392b',13);txt('columna 2',X(v)+6,Y(v)-6,'#2e8b57',13);
+  txt(`Área = |det ${curN}| = ${D.abs().int?fs(D.abs()):fs(D.abs())+' ≈ '+Math.abs(dn).toFixed(3)}`,10,22);
+  txt(dn>0?'det > 0: conserva la orientación':dn<0?'det < 0: invierte la orientación':'det = 0: el plano se aplasta (columnas dependientes)',10,42,dn===0?'#c0392b':'#7a6a58',13);
+  $('cap').textContent='Las columnas de la matriz son las imágenes de (1,0) y (0,1). El cuadrado unidad (discontinuo) se convierte en el paralelogramo; su área es |det|.'}
+ else{const c1=[f[0][0],f[1][0],f[2][0]],c2=[f[0][1],f[1][1],f[2][1]],c3=[f[0][2],f[1][2],f[2][2]];
+  const P=(a,b,c)=>[0,1,2].map(k=>a*c1[k]+b*c2[k]+c*c3[k]);
+  const all=[];for(const a of[0,1])for(const b of[0,1])for(const c of[0,1]){all.push(P(a,b,c));all.push([a,b,c])}
+  const ext=Math.max(1.5,...all.flat().map(Math.abs));const cy_=Math.cos(S.yaw),sy_=Math.sin(S.yaw),cp=Math.cos(S.pitch),sp=Math.sin(S.pitch);
+  const sc=Math.min(W,H)/2/(ext*1.25)*S.zoom;
+  const pr=p=>{const x=p[0]*cy_-p[1]*sy_,y=p[0]*sy_+p[1]*cy_,z=p[2];const dep=y*cp+z*sp;const sx=x,sY=z*cp-y*sp;const k=1/(1+dep/(7*ext));return{x:W/2+sx*sc*k,y:H/2-sY*sc*k,d:dep}};
+  const L=(a,b,col,w=1.5,dash)=>{const A=pr(a),B=pr(b);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();ctx.setLineDash([])};
+  const e=ext*1.1;L([-e,0,0],[e,0,0],'#c9b99f');L([0,-e,0],[0,e,0],'#c9b99f');L([0,0,-e],[0,0,e],'#c9b99f');
+  [['x',[e,0,0]],['y',[0,e,0]],['z',[0,0,e]]].forEach(([t,p])=>{const q=pr(p);txt(t,q.x+4,q.y-4,'#8a7a68',13)});
+  const cube=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];const ed=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  ed.forEach(([i,j])=>L(cube[i],cube[j],'#9a8a76',1.2,[4,4]));
+  const faces=[[[0,0,0],[1,0,0],[1,1,0],[0,1,0]],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],[[0,1,0],[1,1,0],[1,1,1],[0,1,1]],[[0,0,0],[0,1,0],[0,1,1],[0,0,1]],[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]];
+  const fc=faces.map(F4=>{const q=F4.map(p=>pr(P(...p)));return{q,d:q.reduce((s,t)=>s+t.d,0)/4}}).sort((a,b)=>b.d-a.d);
+  const base=dn>0?'31,122,140':dn<0?'230,126,34':'120,120,120';
+  fc.forEach(fa=>{ctx.fillStyle=`rgba(${base},.26)`;ctx.strokeStyle=`rgba(${base},1)`;ctx.lineWidth=1.6;ctx.beginPath();fa.q.forEach((t,k)=>k?ctx.lineTo(t.x,t.y):ctx.moveTo(t.x,t.y));ctx.closePath();ctx.fill();ctx.stroke()});
+  const o=pr([0,0,0]);[[c1,'#c0392b','col. 1'],[c2,'#2e8b57','col. 2'],[c3,'#2f5fb3','col. 3']].forEach(([c,col,t])=>{const q=pr(c);arrow(o.x,o.y,q.x,q.y,col,3);txt(t,q.x+6,q.y-6,col,13)});
+  txt(`Volumen = |det ${curN}| = ${D.abs().int?fs(D.abs()):fs(D.abs())+' ≈ '+Math.abs(dn).toFixed(3)}`,10,22);
+  txt(dn>0?'det > 0: conserva la orientación':dn<0?'det < 0: invierte la orientación':'det = 0: el paralelepípedo es plano (columnas coplanarias)',10,42,dn===0?'#c0392b':'#7a6a58',13);
+  $('cap').textContent='Arrastra para girar; rueda o pellizco para acercar. Las columnas son las imágenes de los vectores de la base; el cubo unidad (discontinuo) pasa a ser el paralelepípedo.'}}
+/* ===== Eventos ===== */
+$('pre').innerHTML=PRE.map((p,i)=>`<option value="${i}">${p.t}</option>`).join('');
+$('pre').onchange=e=>{const p=PRE[e.target.value];setM('A',p.A);if(p.B)setM('B',p.B);S.op=p.op;S.tgt='A';S.mtext='1';S.sel=[0,0];buildMats();render()};
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.n&&t.dataset.i!==undefined){S[t.dataset.n].v[+t.dataset.i][+t.dataset.j]=t.value;render()}
+ else if(t.id==='kin'){S.k=t.value;render();const k=$('kin');k.focus();k.setSelectionRange(k.value.length,k.value.length)}
+ else if(t.id==='nin'){S.n=t.value;render();const k=$('nin');k.focus();k.setSelectionRange(k.value.length,k.value.length)}
+ else if(t.id==='min'){S.mtext=t.value;render();const k=$('min');k.focus();k.setSelectionRange(k.value.length,k.value.length)}
+ else if(t.id==='msl'){S.mtext=t.value;render()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.d){const nm=t.dataset.d[0],k=t.dataset.d[1];const m=S[nm];resize(nm,k==='r'?+t.value:m.r,k==='c'?+t.value:m.c);buildMats();render()}
+ else if(t.id==='lapsel'){const key=S.tgt+(S.tgt==='A'?S.A.r:S.B.r);S.lap[key]=[t.value[0],+t.value.slice(1)];render()}});
+document.addEventListener('click',e=>{const t=e.target;
+ const op=t.closest('[data-op]');if(op){S.op=op.dataset.op;render();return}
+ const tg=t.closest('#tgt button');if(tg){S.tgt=tg.dataset.t;render();return}
+ const mi=t.closest('.mini');if(mi){const nm=mi.dataset.n,m=S[nm];for(let i=0;i<4;i++)for(let j=0;j<4;j++){m.v[i][j]=mi.dataset.a==='id'?(i===j?'1':'0'):mi.dataset.a==='zero'?'0':String(Math.floor(Math.random()*11)-5)}buildMats();render();return}
+ const cm=t.closest('[data-m]');if(cm){S.mtext=cm.dataset.m;render();return}
+ const td=t.closest('mtd[data-i]');if(td){S.sel=[+td.dataset.i,+td.dataset.j];render()}});
+/* rotación 3D */
+let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag||!curM||curM.length!==3)return;S.yaw+=(e.clientX-drag[0])*.01;S.pitch=Math.max(-1.5,Math.min(1.5,S.pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];draw()});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();S.zoom=Math.max(.4,Math.min(4,S.zoom*(e.deltaY<0?1.1:.9)));draw()},{passive:false});
+window.addEventListener('resize',()=>draw());
+buildMats();render();
+window.LAB={F,evalExpr,detF,gauss,cof,mmul,polyInterp,ratRoots,S,render};
+</script></body></html>
