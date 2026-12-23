@@ -251,7 +251,7 @@ function prodPanel(X,Y,a,b){const m=X.length,n=X[0].length,p=Y[0].length;
  h+=MM(`${sy('c',si+1,sj+1)}${O('=')}${sumH(items)}${O('=')}${mn(R[si][sj])}`);
  if(X.length===X[0].length&&Y.length===Y[0].length&&X.length===Y.length){const Q=mmul(Y,X);const same=R.every((r,i)=>r.every((x,j)=>x.eq(Q[i][j])));
   h+=`<div class="note ${same?'ok':'no'}">${a}·${b} ${same?'=':'≠'} ${b}·${a} ${same?'(en este caso sí conmutan).':'(el producto de matrices <b>no es conmutativo</b>).'}</div>`}
- else if(m===Y.length&&p===n){h+=`<div class="note">También existe ${b}·${a}, pero tiene dimensión ${p}×${m}, distinta de ${m}×${p}: no pueden ser iguales.</div>`}
+ else if(p===m){const Q=mmul(Y,X);h+=`<div class="note">Sí está definido ${b}·${a}: (${n}×${p})·(${m}×${n}) = (${n}×${n}). Pero su dimensión (${n}×${n}) es distinta de la de ${a}·${b} (${m}×${p}), así que <b>no pueden ser iguales</b>. Selecciónalo con el botón ${b} · ${a}.</div>`}
  else h+=`<div class="note">${b}·${a} no está definido.</div>`;return h}
 function powPanel(M,nm){if(M.length!==M[0].length)return `<div class="note no">Solo se pueden elevar matrices cuadradas.</div>`;
  const n=Math.max(1,Math.min(8,parseInt(S.n)||1));let h=`<h3>Potencias de ${nm}</h3><p>Exponente n = <input id="nin" value="${S.n}"> (máx. 8)</p>`;let P=M;
